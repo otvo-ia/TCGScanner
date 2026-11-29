@@ -5,21 +5,107 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TCGScanner</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #0f172a; color: #f8fafc; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 16px 20px; background: #1e293b; border-bottom: 1px solid #334155; }
-    nav button { background: #334155; color: #f8fafc; border: none; padding: 8px 14px; border-radius: 8px; margin-right: 8px; cursor: pointer; }
-    nav button.active { background: #2563eb; }
-    main { max-width: 960px; margin: 24px auto; padding: 0 16px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-    .hidden { display: none; }
-    input, select { padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
-    button.primary { background: #2563eb; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+    }
+    nav button {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      margin-right: 6px;
+      cursor: pointer;
+    }
+    nav button.active {
+      background: #2563eb;
+    }
+    main {
+      max-width: 960px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    input, select {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 15px;
+    }
+    input {
+      flex: 1;
+      min-width: 180px;
+    }
+    button.primary {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .item {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .item img {
+      width: 100%;
+      max-width: 180px;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto 10px;
+    }
+    .muted {
+      color: #94a3b8;
+      font-size: 14px;
+    }
+    .hidden {
+      display: none;
+    }
   </style>
 </head>
 <body>
   <header>
-    <div><strong>TCGScanner</strong> — Plan Gratis (0 / 500 ítems) · Pro $180 MXN/mes ($150 MXN/mes anual)</div>
+    <div>
+      <strong>TCGScanner</strong> — Plan Gratis (0 / 500 ítems) · Pro $180 MXN/mes ($150 MXN/mes anual)
+    </div>
     <nav>
       <button id="tab-search" class="active" onclick="switchTab('search')">Buscador</button>
       <button id="tab-scanner" onclick="switchTab('scanner')">Escáner</button>
@@ -29,82 +115,87 @@
 
   <main>
     <section id="view-search" class="card">
-      <h2>Buscador Multi-Región (USA/América · Europa · Japón)</h2>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
-        <input id="query-input" type="text" placeholder="Ej. Charizard, Booster Box, SV8a..." style="flex:1; min-width:200px;" />
-        <select id="region-select" onchange="renderPrices()">
-          <option value="all">Todas las regiones</option>
-          <option value="usa">USA / América (USD / MXN)</option>
-          <option value="eu">Europa · Cardmarket (EUR)</option>
-          <option value="jp">Japón (JPY)</option>
+      <h2>Buscador de Cartas</h2>
+      <p class="muted">Busca cartas reales usando TCGdex y cambia el idioma/región del catálogo.</p>
+      <div class="controls">
+        <select id="lang-select">
+          <option value="es">Español (ES)</option>
+          <option value="en">Inglés (EN)</option>
+          <option value="ja">Japonés (JA)</option>
         </select>
-        <button class="primary" onclick="fetchCardPreview()">Buscar</button>
+        <input id="search-input" type="text" placeholder="Ej. Pikachu, Charizard..." />
+        <button class="primary" onclick="searchCards()">Buscar</button>
       </div>
-
-      <div id="price-grid" class="grid"></div>
-
-      <div style="margin-top:18px;">
-        <h3>Valores Gradeados (Referencia)</h3>
-        <div class="grid">
-          <div class="card"><strong>PSA 10:</strong> <span id="psa10">$1,450 USD</span></div>
-          <div class="card"><strong>BGS 9.5 / 10:</strong> <span id="bgs10">$1,800 USD</span></div>
-          <div class="card"><strong>CGC 10:</strong> <span id="cgc10">$1,120 USD</span></div>
-        </div>
-      </div>
+      <p id="status-msg" class="muted"></p>
+      <div id="results-grid" class="grid"></div>
     </section>
 
     <section id="view-scanner" class="card hidden">
-      <h2>Escáner de Cartas y Sellado</h2>
-      <p>Módulo dedicado al reconocimiento de carta/producto separado del Buscador. Activa la cámara de tu iPad o sube una foto para identificar el ítem.</p>
-      <input type="file" accept="image/*" capture="environment" />
+      <h2>Escáner de Cartas</h2>
+      <p class="muted">Siguiente bloque: lectura por cámara o foto y revisión de estado para grading.</p>
     </section>
 
     <section id="view-pro" class="card hidden">
-      <h2>TCGScanner Free vs. Pro</h2>
-      <p><strong>Gratis:</strong> Hasta 500 ítems en portafolio, escaneo básico y consulta de precios.</p>
-      <p><strong>Pro ($180 MXN/mes o $150 MXN/mes facturado anualmente):</strong> Portafolio ilimitado, pre-evaluación de gradeo con IA y seguimiento financiero de costo base.</p>
+      <h2>Planes Pro</h2>
+      <p class="muted">Plan Gratis hasta 500 ítems · Pro $180 MXN/mes o $150 MXN/mes anual.</p>
     </section>
   </main>
 
   <script>
     function switchTab(tab) {
-      ["search", "scanner", "pro"].forEach(t => {
-        document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
-        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+      ['search', 'scanner', 'pro'].forEach((name) => {
+        document.getElementById('view-' + name).classList.toggle('hidden', name !== tab);
+        document.getElementById('tab-' + name).classList.toggle('active', name === tab);
       });
     }
 
-    function renderPrices() {
-      const region = document.getElementById("region-select").value;
-      const cards = [
-        { id: "usa", title: "USA / América", val: "$120.00 USD (~$2,420 MXN)", note: "Raw & Sellado (vía APIs servidor)" },
-        { id: "eu", title: "Europa (Cardmarket)", val: "€98.50 EUR", note: "TCGdex / Cardmarket EUR" },
-        { id: "jp", title: "Japón (JP)", val: "¥16,800 JPY", note: "Catálogo JP + tipo de cambio" }
-      ];
-      const filtered = region === "all" ? cards : cards.filter(c => c.id === region);
-      document.getElementById("price-grid").innerHTML = filtered.map(c =>
-        `<div class="card"><strong>${c.title}</strong><div style="font-size:1.2rem;margin:6px 0;">${c.val}</div><small>${c.note}</small></div>`
-      ).join("");
-    }
+    async function searchCards() {
+      const lang = document.getElementById('lang-select').value;
+      const query = document.getElementById('search-input').value.trim();
+      const statusEl = document.getElementById('status-msg');
+      const gridEl = document.getElementById('results-grid');
 
-    async function fetchCardPreview() {
-      const q = document.getElementById("query-input").value.trim() || "pikachu";
-      renderPrices();
+      gridEl.innerHTML = '';
+
+      if (!query) {
+        statusEl.textContent = 'Escribe el nombre de una carta para buscar.';
+        return;
+      }
+
+      statusEl.textContent = 'Buscando cartas...';
+
       try {
-        const res = await fetch(`https://api.tcgdex.net/v2/en/cards?name=${encodeURIComponent(q)}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            document.getElementById("price-grid").insertAdjacentHTML(
-              "beforeend",
-              `<div class="card"><strong>Resultado TCGdex</strong><div>${data[0].name} (${data[0].id})</div><small>Coincidencias: ${data.length}</small></div>`
-            );
-          }
+        const url = `https://api.tcgdex.net/v2/${lang}/cards?name=${encodeURIComponent(query)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Error al consultar TCGdex');
+
+        const cards = await res.json();
+        if (!Array.isArray(cards) || cards.length === 0) {
+          statusEl.textContent = 'No se encontraron cartas con ese nombre en este idioma.';
+          return;
         }
-      } catch (_) {}
+
+        const limited = cards.slice(0, 12);
+        statusEl.textContent = `Mostrando ${limited.length} de ${cards.length} resultados.`;
+
+        gridEl.innerHTML = limited.map((card) => {
+          const imgUrl = card.image ? `${card.image}/high.webp` : '';
+          return `
+            <div class="item">
+              ${imgUrl ? `<img src="${imgUrl}" alt="${card.name}" loading="lazy" />` : ''}
+              <div><strong>${card.name}</strong></div>
+              <div class="muted">ID: ${card.id}</div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        statusEl.textContent = 'Hubo un problema al buscar: ' + err.message;
+      }
     }
 
-    renderPrices();
+    document.getElementById('search-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') searchCards();
+    });
   </script>
 </body>
 </html>
